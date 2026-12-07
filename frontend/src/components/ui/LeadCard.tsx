@@ -57,6 +57,7 @@ export function LeadCard({
               size="sm"
               className="!h-auto !px-0 !py-0 text-left font-semibold text-[var(--text-primary)] hover:!bg-transparent hover:text-[var(--color-accent)]"
               onClick={() => onSelect(lead)}
+              title="Abrir detalhes e histórico do lead"
             >
               {lead.name}
             </Button>
@@ -98,7 +99,7 @@ export function LeadCard({
         </p>
       )}
 
-      {(onMoveStage || canMarkWon || canMarkLost || canReopen || canDelete) && (
+      {(onSelect || onMoveStage || canMarkWon || canMarkLost || canReopen || canDelete) && (
         <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-subtle)] pt-3">
           {!closed && (onMoveStage || canMarkWon || canMarkLost) ? (
             <div className="flex flex-wrap items-center gap-1.5">
@@ -160,16 +161,28 @@ export function LeadCard({
             </span>
           )}
 
-          {canDelete && onDelete && (
-            <Button
-              variant="danger"
-              size="sm"
-              isLoading={isUpdating}
-              onClick={() => onDelete(lead)}
-            >
-              Excluir
-            </Button>
-          )}
+          <div className="flex flex-wrap items-center gap-1.5">
+            {onSelect && (
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => onSelect(lead)}
+              >
+                Histórico
+              </Button>
+            )}
+
+            {canDelete && onDelete && (
+              <Button
+                variant="danger"
+                size="sm"
+                isLoading={isUpdating}
+                onClick={() => onDelete(lead)}
+              >
+                Excluir
+              </Button>
+            )}
+          </div>
         </div>
       )}
     </article>

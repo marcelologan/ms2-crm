@@ -5,7 +5,7 @@
   - `/backend`: API REST em Node.js, Express, TypeScript e `mysql2/promise` (SQL explícito, sem ORM).
   - `/frontend`: SPA em React, Vite, TypeScript e Tailwind CSS (Dark Mode).
 - **Autenticação:** Stateless via JWT (`Bearer Token`) contendo `{ id, role }`. Senhas com `bcrypt`.
-- **Seed Inicial:** Comando `npm run seed` em `/backend` garante a criação idempotente das tabelas `users`, `leads` e `lead_stage_history` (caso não existam) e insere o usuário `GESTOR` inicial.
+- **Seed Inicial:** Comando `npm run seed` em `/backend` garante a criação idempotente das tabelas `users`, `leads`, `lead_stage_history` e `lead_interactions` (caso não existam) e insere o usuário `GESTOR` inicial.
 
 ## 2. Arquitetura em Camadas (`/backend/src`)
 O fluxo de dependências é estritamente unidirecional:
@@ -53,5 +53,6 @@ stateDiagram-v2
 - `PATCH /leads/:id/owner` — Transfere carteira para usuário ativo (apenas `GESTOR` — RF04).
 - `PATCH /leads/:id/stage` — Move etapa do funil dentro de transação (valida máquina de estados e carteira **RN01**; exige `lossReason` se `PERDIDO`; registra `closedAt` ao encerrar e limpa `lossReason`/`closedAt` ao reabrir para `NEGOCIACAO` via `GESTOR` — **RN04**; grava log em `lead_stage_history`).
 - `DELETE /leads/:id` — Exclusão física (`204 No Content`) permitida apenas para `GESTOR` quando `stage === 'NOVO'` (RN06).
-- `GET /leads/:id/interactions` | `POST /leads/:id/interactions` — Histórico imutável de interações (RN05).
+- `GET /leads/:id/interactions` | `POST /leads/:id/interactions` — Histórico imutável de interações comerciais com isolamento de carteira (**RN01**) e sem endpoints de edição ou exclusão (**RN05**).
+- `GET /leads/:id/stage-history` — Histórico imutável de movimentações de etapa do funil para composição da timeline unificada (**RN01**, **RN05**).
 - `GET /dashboard/metrics` — Totais por etapa, valor em pipeline e taxa de conversão no escopo do ator.

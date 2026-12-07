@@ -82,6 +82,31 @@ export interface UpdateLeadPayload {
   estimatedValue?: number;
 }
 
+export interface LeadInteraction {
+  id: number;
+  leadId: number;
+  userId: number;
+  userName: string;
+  type: InteractionType;
+  description: string;
+  createdAt: string;
+}
+
+export interface CreateLeadInteractionPayload {
+  type: InteractionType;
+  description: string;
+}
+
+export interface LeadStageHistoryEntry {
+  id: number;
+  leadId: number;
+  changedBy: number;
+  changedByName: string;
+  fromStage: LeadStage | null;
+  toStage: LeadStage;
+  createdAt: string;
+}
+
 export const LEAD_STAGE_LABELS: Record<LeadStage, string> = {
   NOVO: 'Novo',
   QUALIFICADO: 'Qualificado',
@@ -95,6 +120,22 @@ export const USER_ROLE_LABELS: Record<UserRole, string> = {
   GESTOR: 'Gestor',
   VENDEDOR: 'Vendedor'
 };
+
+export const INTERACTION_TYPE_LABELS: Record<InteractionType, string> = {
+  LIGACAO: 'Ligação',
+  WHATSAPP: 'WhatsApp',
+  EMAIL: 'E-mail',
+  REUNIAO: 'Reunião',
+  NOTA: 'Nota'
+};
+
+export const INTERACTION_TYPES: readonly InteractionType[] = [
+  'LIGACAO',
+  'WHATSAPP',
+  'EMAIL',
+  'REUNIAO',
+  'NOTA'
+];
 
 export const ACTIVE_FUNNEL_STAGES: readonly LeadStage[] = [
   'NOVO',

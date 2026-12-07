@@ -8,6 +8,7 @@ interface LeadStageHistoryRow extends RowDataPacket {
   id: number;
   lead_id: number;
   changed_by: number;
+  changed_by_name: string;
   from_stage: LeadStage | null;
   to_stage: LeadStage;
   created_at: Date | string;
@@ -34,6 +35,7 @@ function mapRowToEntry(row: LeadStageHistoryRow): LeadStageHistoryEntry {
     id: row.id,
     leadId: row.lead_id,
     changedBy: row.changed_by,
+    changedByName: row.changed_by_name,
     fromStage: row.from_stage,
     toStage: row.to_stage,
     createdAt: toIsoTimestamp(row.created_at)
@@ -68,9 +70,17 @@ export const leadStageHistoryRepository = {
     );
 
     const [rows] = await executor.query<LeadStageHistoryRow[]>(
-      `SELECT id, lead_id, changed_by, from_stage, to_stage, created_at
-       FROM lead_stage_history
-       WHERE id = ?
+      `SELECT
+         h.id,
+         h.lead_id,
+         h.changed_by,
+         u.name AS changed_by_name,
+         h.from_stage,
+         h.to_stage,
+         h.created_at
+       FROM lead_stage_history h
+       INNER JOIN users u ON u.id = h.changed_by
+       WHERE h.id = ?
        LIMIT 1`,
       [result.insertId]
     );
@@ -81,5 +91,25 @@ export const leadStageHistoryRepository = {
     }
 
     return mapRowToEntry(row);
+  },
+
+  async findByLeadId(leadId: number): Promise<LeadStageHistoryEntry[]> {
+    const [rows] = await pool.query<LeadStageHistoryRow[]>(
+      `SELECT
+         h.id,
+         h.lead_id,
+         h.changed_by,
+         u.name AS changed_by_name,
+         h.from_stage,
+         h.to_stage,
+         h.created_at
+       FROM lead_stage_history h
+       INNER JOIN users u ON u.id = h.changed_by
+       WHERE h.lead_id = ?
+       ORDER BY h.created_at DESC, h.id DESC`,
+      [leadId]
+    );
+
+    return rows.map(mapRowToEntry);
   }
 };

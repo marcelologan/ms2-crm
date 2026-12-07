@@ -5,6 +5,7 @@ import {
   useState,
   type FormEvent
 } from 'react';
+import { LeadDetailDrawer } from '../components/leads/LeadDetailDrawer';
 import {
   Badge,
   Button,
@@ -113,6 +114,13 @@ export function LeadsPage() {
   const [deleteTarget, setDeleteTarget] = useState<LeadSummary | null>(null);
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
+
+  const [selectedLeadId, setSelectedLeadId] = useState<number | null>(null);
+
+  const selectedLead = useMemo(
+    () => leads.find((item) => item.id === selectedLeadId) ?? null,
+    [leads, selectedLeadId]
+  );
 
   const fetchData = useCallback(async (): Promise<void> => {
     setIsLoading(true);
@@ -632,12 +640,21 @@ export function LeadsPage() {
             ? 'Cadastre o primeiro lead para iniciar a carteira comercial.'
             : 'Ajuste os filtros de busca para localizar outros leads.'
         }
+        onRowClick={(lead) => setSelectedLeadId(lead.id)}
         renderActions={(lead) => {
           const closed = isClosedStage(lead.stage);
           const canDelete = isGestor && lead.stage === 'NOVO';
 
           return (
             <>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => setSelectedLeadId(lead.id)}
+              >
+                Histórico
+              </Button>
+
               {!closed ? (
                 <Button
                   variant="secondary"
@@ -936,6 +953,12 @@ export function LeadsPage() {
           )}
         </div>
       </Modal>
+
+      <LeadDetailDrawer
+        lead={selectedLead}
+        isOpen={Boolean(selectedLead)}
+        onClose={() => setSelectedLeadId(null)}
+      />
     </div>
   );
 }

@@ -1,9 +1,12 @@
 import type {
   AuthSession,
+  CreateLeadInteractionPayload,
   CreateLeadPayload,
   CreateSellerPayload,
   CurrentUser,
+  LeadInteraction,
   LeadStage,
+  LeadStageHistoryEntry,
   LeadSummary,
   TeamMember,
   UpdateLeadPayload,
@@ -324,4 +327,26 @@ export async function updateLeadStageRequest(
     method: 'PATCH',
     body: payload
   });
+}
+
+export async function listLeadInteractionsRequest(
+  leadId: number
+): Promise<LeadInteraction[]> {
+  return apiRequest<LeadInteraction[]>(`/leads/${leadId}/interactions`);
+}
+
+export async function createLeadInteractionRequest(
+  leadId: number,
+  payload: CreateLeadInteractionPayload
+): Promise<LeadInteraction> {
+  return apiRequest<LeadInteraction>(`/leads/${leadId}/interactions`, {
+    method: 'POST',
+    body: payload
+  });
+}
+
+export async function listLeadStageHistoryRequest(
+  leadId: number
+): Promise<LeadStageHistoryEntry[]> {
+  return apiRequest<LeadStageHistoryEntry[]>(`/leads/${leadId}/stage-history`);
 }

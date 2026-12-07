@@ -5,6 +5,7 @@ import {
   useState,
   type FormEvent
 } from 'react';
+import { LeadDetailDrawer } from '../components/leads/LeadDetailDrawer';
 import {
   Badge,
   Button,
@@ -88,6 +89,13 @@ export function KanbanPage() {
   const [deleteTarget, setDeleteTarget] = useState<LeadSummary | null>(null);
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const [isSubmittingDelete, setIsSubmittingDelete] = useState(false);
+
+  const [selectedLeadId, setSelectedLeadId] = useState<number | null>(null);
+
+  const selectedLead = useMemo(
+    () => leads.find((item) => item.id === selectedLeadId) ?? null,
+    [leads, selectedLeadId]
+  );
 
   const fetchBoardData = useCallback(async (): Promise<void> => {
     setIsLoading(true);
@@ -553,6 +561,7 @@ export function KanbanPage() {
                           lead={lead}
                           currentUserRole={userRole}
                           isUpdating={updatingLeadId === lead.id}
+                          onSelect={(item) => setSelectedLeadId(item.id)}
                           onMoveStage={(item, targetStage) =>
                             void handleMoveActiveStage(item, targetStage)
                           }
@@ -805,6 +814,12 @@ export function KanbanPage() {
           )}
         </div>
       </Modal>
+
+      <LeadDetailDrawer
+        lead={selectedLead}
+        isOpen={Boolean(selectedLead)}
+        onClose={() => setSelectedLeadId(null)}
+      />
     </div>
   );
 }

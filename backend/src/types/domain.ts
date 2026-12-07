@@ -55,7 +55,18 @@ export interface LeadStageHistoryEntry {
   id: number;
   leadId: number;
   changedBy: number;
+  changedByName: string;
   fromStage: LeadStage | null;
   toStage: LeadStage;
+  createdAt: string;
+}
+
+export interface LeadInteraction {
+  id: number;
+  leadId: number;
+  userId: number;
+  userName: string;
+  type: InteractionType;
+  description: string;
   createdAt: string;
 }

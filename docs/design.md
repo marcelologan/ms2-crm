@@ -17,13 +17,14 @@ Nunca utilize cores hexadecimais hardcoded nos componentes; utilize sempre as va
 - **Guarda de Rotas (`src/components/auth/ProtectedRoute.tsx`):** `ProtectedRoute` protege o shell autenticado redirecionando sessões inválidas/ausentes para `/login`; `RoleRoute` restringe rotas exclusivas por perfil (ex.: `/equipe` apenas para `GESTOR`).
 
 ## 3. Inventário Fechado de Componentes (`src/components/ui/`)
-É **proibido** usar `<button>`, `<input>`, `<select>` ou `<table>` estilizados diretamente dentro de `src/pages/`. Toda tela deve compor exclusivamente a partir destes componentes base:
+É **proibido** usar `<button>`, `<input>`, `<select>`, `<textarea>` ou `<table>` estilizados diretamente dentro de `src/pages/`. Toda tela deve compor exclusivamente a partir destes componentes base:
 - **`Button`:** Variantes `primary`, `secondary`, `ghost` e `danger`; suporte obrigatório a estado `isLoading` (desabilita clique e exibe spinner).
-- **`Input` e `Select`:** Label acoplada, mensagem de erro de validação abaixo do campo e foco padronizado com `--color-accent`.
-- **`Badge`:** Cores semânticas mapeadas para etapas do funil (`NOVO`, `QUALIFICADO`, `PROPOSTA_ENVIADA`, `NEGOCIACAO`, `GANHO`, `PERDIDO`) e perfis (`GESTOR`, `VENDEDOR`).
+- **`Input`, `Textarea` e `Select`:** Label acoplada, mensagem de erro de validação abaixo do campo e foco padronizado com `--color-accent`.
+- **`Badge`:** Cores semânticas mapeadas para etapas do funil (`NOVO`, `QUALIFICADO`, `PROPOSTA_ENVIADA`, `NEGOCIACAO`, `GANHO`, `PERDIDO`), tipos de interação (`LIGACAO`, `WHATSAPP`, `EMAIL`, `REUNIAO`, `NOTA`) e perfis (`GESTOR`, `VENDEDOR`).
 - **`Modal`:** Overlay escuro com fechamento por `Esc`, usado para criação/edição de lead, transferência de carteira e justificativa obrigatória de perda (`RN03`).
+- **`Drawer`:** Painel lateral direito com overlay escuro, fechamento por `Esc` e cabeçalho padronizado, usado para exibir os detalhes do lead e a timeline cronológica unificada (`LeadDetailDrawer`).
 - **`DataTable`:** Tabela genérica tipada (`<T>`) com estados embutidos de *loading* (skeleton), lista vazia e ações por linha.
-- **`LeadCard`:** Card compacto do Kanban exibindo nome, empresa, valor estimado formatado em BRL, responsável (visível apenas para `GESTOR`), motivo de perda quando `PERDIDO` e botões rápidos de avanço/retrocesso, fechamento (`Ganho`/`Perdido`), reabertura (`GESTOR`) e exclusão (`GESTOR` em `NOVO`).
+- **`LeadCard`:** Card compacto do Kanban exibindo nome, empresa, valor estimado formatado em BRL, responsável (visível apenas para `GESTOR`), motivo de perda quando `PERDIDO` e botões rápidos de histórico/detalhes, avanço/retrocesso, fechamento (`Ganho`/`Perdido`), reabertura (`GESTOR`) e exclusão (`GESTOR` em `NOVO`).
 - **`Toast`:** Banner de notificação/feedback em `src/components/ui/Toast.tsx` com variantes `success`, `danger` e `info`, usando variáveis CSS semânticas e botão opcional de fechamento (`Button`), exibindo retornos de mutações e erros da API.
 
 ## 4. Regras de UX e Estados Obrigatórios

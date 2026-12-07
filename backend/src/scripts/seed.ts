@@ -2,6 +2,7 @@ import bcrypt from 'bcrypt';
 import { pool } from '../config/database';
 import { env } from '../config/env';
 import { leadRepository } from '../repositories/lead.repository';
+import { leadInteractionRepository } from '../repositories/leadInteraction.repository';
 import { leadStageHistoryRepository } from '../repositories/leadStageHistory.repository';
 import { userRepository } from '../repositories/user.repository';
 
@@ -11,6 +12,7 @@ async function runSeed(): Promise<void> {
   await userRepository.ensureUsersTable();
   await leadRepository.ensureLeadsTable();
   await leadStageHistoryRepository.ensureLeadStageHistoryTable();
+  await leadInteractionRepository.ensureLeadInteractionsTable();
 
   const existingGestor = await userRepository.findFirstByRole('GESTOR');
   if (existingGestor) {
