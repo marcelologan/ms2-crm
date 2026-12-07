@@ -16,6 +16,8 @@ export interface LeadCardProps {
   currentUserRole: UserRole;
   isUpdating?: boolean;
   onMoveStage?: (lead: LeadSummary, targetStage: LeadStage) => void;
+  onMarkWon?: (lead: LeadSummary) => void;
+  onMarkLost?: (lead: LeadSummary) => void;
   onReopen?: (lead: LeadSummary) => void;
   onDelete?: (lead: LeadSummary) => void;
   onSelect?: (lead: LeadSummary) => void;
@@ -26,6 +28,8 @@ export function LeadCard({
   currentUserRole,
   isUpdating = false,
   onMoveStage,
+  onMarkWon,
+  onMarkLost,
   onReopen,
   onDelete,
   onSelect
@@ -34,6 +38,9 @@ export function LeadCard({
   const previousStage = closed ? null : getPreviousStage(lead.stage);
   const nextStage = closed ? null : getNextStage(lead.stage);
 
+  const canMarkWon =
+    !closed && lead.stage === 'NEGOCIACAO' && Boolean(onMarkWon);
+  const canMarkLost = !closed && Boolean(onMarkLost);
   const canReopen = closed && currentUserRole === 'GESTOR' && Boolean(onReopen);
   const canDelete =
     currentUserRole === 'GESTOR' &&
@@ -82,11 +89,20 @@ export function LeadCard({
         </p>
       )}
 
-      {(onMoveStage || canReopen || canDelete) && (
+      {lead.stage === 'PERDIDO' && lead.lossReason && (
+        <p className="mt-2 rounded-lg border border-[color-mix(in_srgb,var(--color-danger)_35%,transparent)] bg-[color-mix(in_srgb,var(--color-danger)_10%,transparent)] px-2.5 py-1.5 text-xs text-[var(--text-secondary)]">
+          Motivo:{' '}
+          <span className="font-medium text-[var(--color-danger)]">
+            {lead.lossReason}
+          </span>
+        </p>
+      )}
+
+      {(onMoveStage || canMarkWon || canMarkLost || canReopen || canDelete) && (
         <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-subtle)] pt-3">
-          {!closed && onMoveStage ? (
-            <div className="flex items-center gap-1.5">
-              {previousStage && (
+          {!closed && (onMoveStage || canMarkWon || canMarkLost) ? (
+            <div className="flex flex-wrap items-center gap-1.5">
+              {previousStage && onMoveStage && (
                 <Button
                   variant="ghost"
                   size="sm"
@@ -97,7 +113,7 @@ export function LeadCard({
                   ← Voltar
                 </Button>
               )}
-              {nextStage && (
+              {nextStage && onMoveStage && (
                 <Button
                   variant="secondary"
                   size="sm"
@@ -106,6 +122,26 @@ export function LeadCard({
                   title={`Avançar para ${LEAD_STAGE_LABELS[nextStage]}`}
                 >
                   Avançar →
+                </Button>
+              )}
+              {canMarkWon && onMarkWon && (
+                <Button
+                  variant="primary"
+                  size="sm"
+                  isLoading={isUpdating}
+                  onClick={() => onMarkWon(lead)}
+                >
+                  Ganho
+                </Button>
+              )}
+              {canMarkLost && onMarkLost && (
+                <Button
+                  variant="danger"
+                  size="sm"
+                  isLoading={isUpdating}
+                  onClick={() => onMarkLost(lead)}
+                >
+                  Perdido
                 </Button>
               )}
             </div>

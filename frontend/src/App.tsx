@@ -11,6 +11,7 @@ import { ProtectedRoute, RoleRoute } from './components/auth/ProtectedRoute';
 import { AppShell } from './components/layout/AppShell';
 import { AuthProvider } from './contexts/AuthContext';
 import { useAuth } from './hooks/useAuth';
+import { KanbanPage } from './pages/KanbanPage';
 import { LeadsPage } from './pages/LeadsPage';
 import { LoginPage } from './pages/LoginPage';
 import { SectionPlaceholderPage } from './pages/SectionPlaceholderPage';
@@ -119,7 +120,7 @@ export function App() {
             />
             <Route
               path="/kanban"
-              element={<SectionPlaceholderPage section="kanban" />}
+              element={<KanbanPage />}
             />
             <Route
               path="/leads"

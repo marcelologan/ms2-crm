@@ -4,7 +4,8 @@ import type {
   LeadResponseDto,
   ListLeadsFilterDto,
   UpdateLeadOwnerRequestDto,
-  UpdateLeadRequestDto
+  UpdateLeadRequestDto,
+  UpdateLeadStageRequestDto
 } from '../dtos/lead.dto';
 import { AppError } from '../errors/AppError';
 import { leadRepository, type UpdateLeadParams } from '../repositories/lead.repository';
@@ -23,6 +24,15 @@ const VALID_STAGES: ReadonlySet<LeadStage> = new Set([
   'GANHO',
   'PERDIDO'
 ]);
+
+const ALLOWED_STAGE_TRANSITIONS: Record<LeadStage, ReadonlyArray<LeadStage>> = {
+  NOVO: ['QUALIFICADO', 'PERDIDO'],
+  QUALIFICADO: ['NOVO', 'PROPOSTA_ENVIADA', 'PERDIDO'],
+  PROPOSTA_ENVIADA: ['QUALIFICADO', 'NEGOCIACAO', 'PERDIDO'],
+  NEGOCIACAO: ['PROPOSTA_ENVIADA', 'GANHO', 'PERDIDO'],
+  GANHO: ['NEGOCIACAO'],
+  PERDIDO: ['NEGOCIACAO']
+};
 
 function toLeadResponseDto(lead: Lead): LeadResponseDto {
   return {
@@ -131,6 +141,34 @@ function parseStageFilter(stage?: string): LeadStage | undefined {
   }
 
   return normalized;
+}
+
+function parseRequiredStage(stage: string): LeadStage {
+  const normalized = stage.trim().toUpperCase() as LeadStage;
+  if (!VALID_STAGES.has(normalized)) {
+    throw new AppError('Etapa do funil inválida.', 400);
+  }
+
+  return normalized;
+}
+
+function validateLossReason(value: string | null | undefined): string {
+  if (typeof value !== 'string') {
+    throw new AppError(
+      'Motivo de perda é obrigatório ao mover um lead para Perdido.',
+      400
+    );
+  }
+
+  const trimmed = value.trim();
+  if (trimmed.length < 2 || trimmed.length > 100) {
+    throw new AppError(
+      'Motivo de perda deve ter entre 2 e 100 caracteres.',
+      400
+    );
+  }
+
+  return trimmed;
 }
 
 function isClosedLeadStage(stage: LeadStage): boolean {
@@ -340,6 +378,107 @@ export const leadService = {
     }
 
     const updatedLead = await leadRepository.updateOwner(leadId, nextOwnerId);
+    if (!updatedLead) {
+      throw new AppError('Lead não encontrado.', 404);
+    }
+
+    return toLeadResponseDto(updatedLead);
+  },
+
+  async updateLeadStage(
+    actor: AuthenticatedUser,
+    id: number,
+    input: UpdateLeadStageRequestDto
+  ): Promise<LeadResponseDto> {
+    const leadId = validatePositiveId(id, 'ID do lead');
+    const targetStage = parseRequiredStage(input.stage);
+
+    const connection = await pool.getConnection();
+
+    try {
+      await connection.beginTransaction();
+
+      const existingLead = await leadRepository.findById(leadId, connection);
+      if (!existingLead) {
+        throw new AppError('Lead não encontrado.', 404);
+      }
+
+      if (actor.role === 'VENDEDOR' && existingLead.ownerId !== actor.id) {
+        throw new AppError(
+          'Você não tem permissão para movimentar este lead.',
+          403
+        );
+      }
+
+      if (existingLead.stage === targetStage) {
+        throw new AppError('O lead já está na etapa informada.', 400);
+      }
+
+      if (isClosedLeadStage(existingLead.stage)) {
+        if (actor.role !== 'GESTOR') {
+          throw new AppError(
+            'Apenas gestores podem reabrir leads encerrados.',
+            403
+          );
+        }
+
+        if (targetStage !== 'NEGOCIACAO') {
+          throw new AppError(
+            'Leads encerrados só podem ser reabertos retornando para Negociação.',
+            400
+          );
+        }
+      }
+
+      const allowedTargets = ALLOWED_STAGE_TRANSITIONS[existingLead.stage];
+      if (!allowedTargets.includes(targetStage)) {
+        throw new AppError('Transição de etapa não permitida pelo funil.', 400);
+      }
+
+      let lossReason: string | null = null;
+      let closedAt: Date | null = null;
+
+      if (targetStage === 'PERDIDO') {
+        lossReason = validateLossReason(input.lossReason);
+        closedAt = new Date();
+      } else if (targetStage === 'GANHO') {
+        lossReason = null;
+        closedAt = new Date();
+      }
+
+      const updated = await leadRepository.updateStage(
+        leadId,
+        {
+          stage: targetStage,
+          lossReason,
+          closedAt
+        },
+        connection
+      );
+
+      if (!updated) {
+        throw new AppError('Lead não encontrado.', 404);
+      }
+
+      await leadStageHistoryRepository.create(
+        {
+          leadId,
+          changedBy: actor.id,
+          fromStage: existingLead.stage,
+          toStage: targetStage
+        },
+        connection
+      );
+
+      await connection.commit();
+    } catch (error) {
+      await connection.rollback();
+      throw error;
+    } finally {
+      connection.release();
+    }
+
+    const updatedLead = await leadRepository.findById(leadId);
     if (!updatedLead) {
       throw new AppError('Lead não encontrado.', 404);
     }

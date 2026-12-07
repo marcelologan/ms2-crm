@@ -23,7 +23,7 @@ Nunca utilize cores hexadecimais hardcoded nos componentes; utilize sempre as va
 - **`Badge`:** Cores semânticas mapeadas para etapas do funil (`NOVO`, `QUALIFICADO`, `PROPOSTA_ENVIADA`, `NEGOCIACAO`, `GANHO`, `PERDIDO`) e perfis (`GESTOR`, `VENDEDOR`).
 - **`Modal`:** Overlay escuro com fechamento por `Esc`, usado para criação/edição de lead, transferência de carteira e justificativa obrigatória de perda (`RN03`).
 - **`DataTable`:** Tabela genérica tipada (`<T>`) com estados embutidos de *loading* (skeleton), lista vazia e ações por linha.
-- **`LeadCard`:** Card compacto do Kanban exibindo nome, empresa, valor estimado formatado em BRL, responsável (visível apenas para `GESTOR`) e botões rápidos de avanço/retrocesso de etapa.
+- **`LeadCard`:** Card compacto do Kanban exibindo nome, empresa, valor estimado formatado em BRL, responsável (visível apenas para `GESTOR`), motivo de perda quando `PERDIDO` e botões rápidos de avanço/retrocesso, fechamento (`Ganho`/`Perdido`), reabertura (`GESTOR`) e exclusão (`GESTOR` em `NOVO`).
 - **`Toast`:** Banner de notificação/feedback em `src/components/ui/Toast.tsx` com variantes `success`, `danger` e `info`, usando variáveis CSS semânticas e botão opcional de fechamento (`Button`), exibindo retornos de mutações e erros da API.
 
 ## 4. Regras de UX e Estados Obrigatórios

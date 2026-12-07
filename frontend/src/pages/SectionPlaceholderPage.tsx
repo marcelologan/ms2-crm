@@ -4,11 +4,11 @@ import { useAuth } from '../hooks/useAuth';
 import type { NavigationSection } from '../types/domain';
 
 export interface SectionPlaceholderPageProps {
-  section: Extract<NavigationSection, 'dashboard' | 'kanban'>;
+  section: Extract<NavigationSection, 'dashboard'>;
 }
 
 const SECTION_COPY: Record<
-  Extract<NavigationSection, 'dashboard' | 'kanban'>,
+  Extract<NavigationSection, 'dashboard'>,
   {
     badge: string;
     heading: string;
@@ -20,12 +20,6 @@ const SECTION_COPY: Record<
     heading: 'Painel de Métricas do Funil',
     description:
       'Este módulo exibirá o total de leads por etapa, o valor total em negociação e a taxa de conversão conforme o seu perfil de acesso.'
-  },
-  kanban: {
-    badge: 'Em preparação',
-    heading: 'Funil Kanban de Vendas',
-    description:
-      'Este módulo apresentará as 6 etapas fixas do funil (Novo, Qualificado, Proposta Enviada, Negociação, Ganho e Perdido) com movimentação transacional.'
   }
 };
 
@@ -50,6 +44,9 @@ export function SectionPlaceholderPage({ section }: SectionPlaceholderPageProps)
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          <Button variant="secondary" onClick={() => navigate('/kanban')}>
+            Abrir Funil Kanban
+          </Button>
           <Button variant="secondary" onClick={() => navigate('/leads')}>
             Ir para Leads
           </Button>

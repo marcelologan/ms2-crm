@@ -51,7 +51,7 @@ stateDiagram-v2
 - `POST /leads` — Cria lead na etapa `NOVO` e grava primeiro registro em `lead_stage_history` na mesma transação (`403` se `VENDEDOR` tentar atribuir a outro `ownerId` — RF04).
 - `PATCH /leads/:id` — Atualiza dados comerciais (bloqueado para outro vendedor — RN01 — e se `GANHO` ou `PERDIDO` — RN04).
 - `PATCH /leads/:id/owner` — Transfere carteira para usuário ativo (apenas `GESTOR` — RF04).
-- `PATCH /leads/:id/stage` — Move etapa do funil dentro de transação (exige `lossReason` se `PERDIDO`; grava log em `lead_stage_history`).
+- `PATCH /leads/:id/stage` — Move etapa do funil dentro de transação (valida máquina de estados e carteira **RN01**; exige `lossReason` se `PERDIDO`; registra `closedAt` ao encerrar e limpa `lossReason`/`closedAt` ao reabrir para `NEGOCIACAO` via `GESTOR` — **RN04**; grava log em `lead_stage_history`).
 - `DELETE /leads/:id` — Exclusão física (`204 No Content`) permitida apenas para `GESTOR` quando `stage === 'NOVO'` (RN06).
 - `GET /leads/:id/interactions` | `POST /leads/:id/interactions` — Histórico imutável de interações (RN05).
 - `GET /dashboard/metrics` — Totais por etapa, valor em pipeline e taxa de conversão no escopo do ator.

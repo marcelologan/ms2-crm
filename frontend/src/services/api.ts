@@ -310,3 +310,18 @@ export async function deleteLeadRequest(leadId: number): Promise<void> {
     method: 'DELETE'
   });
 }
+
+export interface UpdateLeadStagePayload {
+  stage: LeadStage;
+  lossReason?: string | null;
+}
+
+export async function updateLeadStageRequest(
+  leadId: number,
+  payload: UpdateLeadStagePayload
+): Promise<LeadSummary> {
+  return apiRequest<LeadSummary>(`/leads/${leadId}/stage`, {
+    method: 'PATCH',
+    body: payload
+  });
+}

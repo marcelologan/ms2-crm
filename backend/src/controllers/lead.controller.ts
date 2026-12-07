@@ -196,6 +196,41 @@ export const leadController = {
     }
   },
 
+  async updateStage(
+    req: Request,
+    res: Response,
+    next: NextFunction
+  ): Promise<void> {
+    try {
+      if (!req.user) {
+        throw new AppError('Usuário não autenticado.', 401);
+      }
+
+      const leadId = parsePositiveParamId(req.params.id);
+      const body = getRequestBody(req);
+
+      if (typeof body.stage !== 'string' || !body.stage.trim()) {
+        throw new AppError('O campo stage é obrigatório.', 400);
+      }
+
+      let lossReason: string | null | undefined;
+      if (body.lossReason !== undefined) {
+        if (body.lossReason !== null && typeof body.lossReason !== 'string') {
+          throw new AppError('Motivo de perda deve ser um texto.', 400);
+        }
+        lossReason = body.lossReason;
+      }
+
+      const updatedLead = await leadService.updateLeadStage(req.user, leadId, {
+        stage: body.stage,
+        lossReason
+      });
+      res.status(200).json(updatedLead);
+    } catch (error) {
+      next(error);
+    }
+  },
+
   async remove(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
       if (!req.user) {

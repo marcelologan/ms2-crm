@@ -46,6 +46,12 @@ export interface UpdateLeadParams {
   estimatedValue?: number;
 }
 
+export interface UpdateLeadStageParams {
+  stage: LeadStage;
+  lossReason: string | null;
+  closedAt: Date | null;
+}
+
 function toIsoTimestamp(value: Date | string): string {
   if (value instanceof Date) {
     return value.toISOString();
@@ -266,6 +272,21 @@ export const leadRepository = {
     }
 
     return this.findById(id);
+  },
+
+  async updateStage(
+    id: number,
+    data: UpdateLeadStageParams,
+    executor: DbExecutor = pool
+  ): Promise<boolean> {
+    const [result] = await executor.query<ResultSetHeader>(
+      `UPDATE leads
+       SET stage = ?, loss_reason = ?, closed_at = ?
+       WHERE id = ?`,
+      [data.stage, data.lossReason, data.closedAt, id]
+    );
+
+    return result.affectedRows > 0;
   },
 
   async deleteById(id: number): Promise<boolean> {

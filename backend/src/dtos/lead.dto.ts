@@ -40,6 +40,11 @@ export interface UpdateLeadOwnerRequestDto {
   ownerId: number;
 }
 
+export interface UpdateLeadStageRequestDto {
+  stage: string;
+  lossReason?: string | null;
+}
+
 export interface ListLeadsFilterDto {
   ownerId?: number;
   stage?: string;
