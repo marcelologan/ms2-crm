@@ -70,3 +70,30 @@ export interface LeadInteraction {
   description: string;
   createdAt: string;
 }
+
+export interface DashboardStageMetric {
+  stage: LeadStage;
+  count: number;
+  totalValue: number;
+}
+
+export interface DashboardSummaryMetrics {
+  totalLeads: number;
+  activeLeads: number;
+  activePipelineValue: number;
+  wonLeads: number;
+  wonValue: number;
+  lostLeads: number;
+  lostValue: number;
+  closedLeads: number;
+  conversionRate: number;
+}
+
+export interface DashboardMetrics {
+  scope: {
+    role: UserRole;
+    ownerId: number | null;
+  };
+  summary: DashboardSummaryMetrics;
+  stages: DashboardStageMetric[];
+}

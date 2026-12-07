@@ -22,6 +22,7 @@
   --border-subtle: color-mix(in srgb, var(--text-secondary) 20%, transparent);
   --border-strong: color-mix(in srgb, var(--text-secondary) 38%, transparent);
   --overlay-backdrop: color-mix(in srgb, var(--bg-app) 82%, black);
+  --drawer-backdrop: color-mix(in srgb, var(--bg-app) 42%, transparent);
 }
 
 *,

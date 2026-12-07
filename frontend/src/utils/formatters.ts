@@ -17,8 +17,18 @@ const dateTimeFormatter = new Intl.DateTimeFormat('pt-BR', {
   minute: '2-digit'
 });
 
+const percentFormatter = new Intl.NumberFormat('pt-BR', {
+  minimumFractionDigits: 1,
+  maximumFractionDigits: 2
+});
+
 export function formatCurrencyBRL(value: number): string {
   return currencyFormatter.format(Number.isFinite(value) ? value : 0);
+}
+
+export function formatPercentBR(value: number): string {
+  const safeValue = Number.isFinite(value) ? value : 0;
+  return `${percentFormatter.format(safeValue)}%`;
 }
 
 export function formatDateBR(isoDate: string): string {

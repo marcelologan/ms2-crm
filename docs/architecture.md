@@ -16,7 +16,7 @@ O fluxo de dependências é estritamente unidirecional:
 - **`repositories/`:** Única camada autorizada a executar queries SQL. Responsável por mapear `snake_case` (banco) para `camelCase` (aplicação).
 - **`services/`:** Regras de negócio (RN01 a RN06), validações de transição de etapa e controle de transações (`beginTransaction` / `commit` / `rollback`).
 - **`controllers/`:** Recebe `Request`, extrai parâmetros/usuário autenticado, chama o `Service` e devolve status HTTP padronizado (`200`, `201`, `400`, `401`, `403`, `404`).
-- **`routes/`:** Arquivos por recurso (`auth.routes.ts`, `users.routes.ts`, `leads.routes.ts`) agregados obrigatoriamente em `routes/index.ts`.
+- **`routes/`:** Arquivos por recurso (`auth.routes.ts`, `users.routes.ts`, `leads.routes.ts`, `dashboard.routes.ts`) agregados obrigatoriamente em `routes/index.ts`.
 
 ## 3. Máquina de Estados do Funil (Leads)
 
@@ -55,4 +55,4 @@ stateDiagram-v2
 - `DELETE /leads/:id` — Exclusão física (`204 No Content`) permitida apenas para `GESTOR` quando `stage === 'NOVO'` (RN06).
 - `GET /leads/:id/interactions` | `POST /leads/:id/interactions` — Histórico imutável de interações comerciais com isolamento de carteira (**RN01**) e sem endpoints de edição ou exclusão (**RN05**).
 - `GET /leads/:id/stage-history` — Histórico imutável de movimentações de etapa do funil para composição da timeline unificada (**RN01**, **RN05**).
-- `GET /dashboard/metrics` — Totais por etapa, valor em pipeline e taxa de conversão no escopo do ator.
+- `GET /dashboard/metrics` (`?ownerId=` opcional para `GESTOR`) — Calcula agregações no MySQL: totais de leads e valor estimado por etapa (6 etapas fixas), valor total em negociação (etapas ativas), totais encerrados (`GANHO`, `PERDIDO`) e taxa de conversão (`Ganhos / Total encerrados`), com isolamento automático de carteira para `VENDEDOR` (**RN01**).

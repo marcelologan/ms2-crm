@@ -62,7 +62,7 @@ export function Drawer({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex justify-end bg-[var(--overlay-backdrop)] backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex justify-end overflow-hidden bg-[var(--drawer-backdrop)] backdrop-blur-[2px]"
       role="presentation"
       onClick={closeOnBackdropClick ? onClose : undefined}
     >
@@ -73,11 +73,11 @@ export function Drawer({
         aria-describedby={description ? descriptionId : undefined}
         onClick={(event) => event.stopPropagation()}
         className={[
-          'flex h-full w-full flex-col border-l border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-2xl',
+          'flex h-full w-full flex-col overflow-hidden border-l border-[var(--border-strong)] bg-[var(--bg-surface)] shadow-2xl',
           SIZE_CLASSES[size]
         ].join(' ')}
       >
-        <header className="flex items-start justify-between gap-4 border-b border-[var(--border-subtle)] px-6 py-4">
+        <header className="flex shrink-0 items-start justify-between gap-4 border-b border-[var(--border-subtle)] px-6 py-4">
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2.5">
               <h2
@@ -108,12 +108,12 @@ export function Drawer({
           </Button>
         </header>
 
-        <div className="flex-1 overflow-y-auto px-6 py-5 text-sm text-[var(--text-primary)]">
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 py-5 text-sm text-[var(--text-primary)]">
           {children}
         </div>
 
         {footer && (
-          <footer className="flex flex-wrap items-center justify-end gap-3 border-t border-[var(--border-subtle)] px-6 py-4">
+          <footer className="flex shrink-0 flex-wrap items-center justify-end gap-3 border-t border-[var(--border-subtle)] px-6 py-4">
             {footer}
           </footer>
         )}

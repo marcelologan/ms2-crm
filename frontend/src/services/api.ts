@@ -4,6 +4,7 @@ import type {
   CreateLeadPayload,
   CreateSellerPayload,
   CurrentUser,
+  DashboardMetrics,
   LeadInteraction,
   LeadStage,
   LeadStageHistoryEntry,
@@ -349,4 +350,19 @@ export async function listLeadStageHistoryRequest(
   leadId: number
 ): Promise<LeadStageHistoryEntry[]> {
   return apiRequest<LeadStageHistoryEntry[]>(`/leads/${leadId}/stage-history`);
+}
+
+export async function getDashboardMetricsRequest(
+  ownerId?: number
+): Promise<DashboardMetrics> {
+  const searchParams = new URLSearchParams();
+
+  if (ownerId !== undefined) {
+    searchParams.set('ownerId', String(ownerId));
+  }
+
+  const query = searchParams.toString();
+  return apiRequest<DashboardMetrics>(
+    `/dashboard/metrics${query ? `?${query}` : ''}`
+  );
 }

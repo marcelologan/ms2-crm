@@ -11,10 +11,10 @@ import { ProtectedRoute, RoleRoute } from './components/auth/ProtectedRoute';
 import { AppShell } from './components/layout/AppShell';
 import { AuthProvider } from './contexts/AuthContext';
 import { useAuth } from './hooks/useAuth';
+import { DashboardPage } from './pages/DashboardPage';
 import { KanbanPage } from './pages/KanbanPage';
 import { LeadsPage } from './pages/LeadsPage';
 import { LoginPage } from './pages/LoginPage';
-import { SectionPlaceholderPage } from './pages/SectionPlaceholderPage';
 import { TeamPage } from './pages/TeamPage';
 import type { NavigationSection } from './types/domain';
 
@@ -116,7 +116,7 @@ export function App() {
           >
             <Route
               path="/dashboard"
-              element={<SectionPlaceholderPage section="dashboard" />}
+              element={<DashboardPage />}
             />
             <Route
               path="/kanban"
