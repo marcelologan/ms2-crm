@@ -5,6 +5,7 @@
   - `/backend`: API REST em Node.js, Express, TypeScript e `mysql2/promise` (SQL explícito, sem ORM).
   - `/frontend`: SPA em React, Vite, TypeScript e Tailwind CSS (Dark Mode).
 - **Autenticação:** Stateless via JWT (`Bearer Token`) contendo `{ id, role }`. Senhas com `bcrypt`.
+- **Seed Inicial:** Comando `npm run seed` em `/backend` cria a tabela `users` (caso não exista) e insere o usuário `GESTOR` inicial de forma idempotente.
 
 ## 2. Arquitetura em Camadas (`/backend/src`)
 O fluxo de dependências é estritamente unidirecional:
@@ -43,8 +44,9 @@ stateDiagram-v2
 ```
 
 ## 4. Contratos Principais da API (`/api`)
-- `POST /auth/login` — Autentica usuário e retorna `{ token, user }`.
-- `GET /users` | `POST /users` | `PATCH /users/:id/status` — Gestão de equipe (apenas `GESTOR`).
+- `GET /health` — Verifica a saúde da API e valida a conectividade com o banco de dados MySQL.
+- `POST /auth/login` — Autentica usuário ativo e retorna `{ token, user }` (`401` para credenciais inválidas, `403` para usuário inativo).
+- `GET /users` (`?role=GESTOR|VENDEDOR` opcional) | `POST /users` | `PATCH /users/:id/status` — Gestão de equipe (apenas `GESTOR`; `409` em e-mail duplicado; bloqueio de auto-inativação).
 - `GET /leads` — Lista leads (filtrado por `ownerId` se `VENDEDOR`; todos se `GESTOR`).
 - `POST /leads` — Cria lead na etapa `NOVO` e grava primeiro registro em `lead_stage_history`.
 - `PATCH /leads/:id` — Atualiza dados comerciais (bloqueado se `GANHO` ou `PERDIDO` — RN04).

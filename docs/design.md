@@ -13,7 +13,8 @@ Nunca utilize cores hexadecimais hardcoded nos componentes; utilize sempre as va
 
 ## 2. Tipografia e Layout
 - **Fontes:** `Inter` para interface e textos; `JetBrains Mono` para valores monetários (`R$`), datas e métricas.
-- **Estrutura de Shell:** Sidebar fixa à esquerda (`240px`, colapsável em mobile) com navegação por perfil (`Dashboard`, `Funil Kanban`, `Leads`, `Equipe` apenas para `GESTOR`) + área principal com cabeçalho de contexto e conteúdo fluido.
+- **Estrutura de Shell:** Sidebar fixa à esquerda (`240px`, colapsável em mobile) com navegação por perfil (`Dashboard`, `Funil Kanban`, `Leads`, `Equipe` apenas para `GESTOR`), cartão do usuário e ação `Sair` no rodapé do `AppShell`, + área principal com cabeçalho de contexto e conteúdo fluido.
+- **Guarda de Rotas (`src/components/auth/ProtectedRoute.tsx`):** `ProtectedRoute` protege o shell autenticado redirecionando sessões inválidas/ausentes para `/login`; `RoleRoute` restringe rotas exclusivas por perfil (ex.: `/equipe` apenas para `GESTOR`).
 
 ## 3. Inventário Fechado de Componentes (`src/components/ui/`)
 É **proibido** usar `<button>`, `<input>`, `<select>` ou `<table>` estilizados diretamente dentro de `src/pages/`. Toda tela deve compor exclusivamente a partir destes componentes base:
@@ -23,6 +24,7 @@ Nunca utilize cores hexadecimais hardcoded nos componentes; utilize sempre as va
 - **`Modal`:** Overlay escuro com fechamento por `Esc`, usado para criação/edição de lead, transferência de carteira e justificativa obrigatória de perda (`RN03`).
 - **`DataTable`:** Tabela genérica tipada (`<T>`) com estados embutidos de *loading* (skeleton), lista vazia e ações por linha.
 - **`LeadCard`:** Card compacto do Kanban exibindo nome, empresa, valor estimado formatado em BRL, responsável (visível apenas para `GESTOR`) e botões rápidos de avanço/retrocesso de etapa.
+- **`Toast`:** Banner de notificação/feedback em `src/components/ui/Toast.tsx` com variantes `success`, `danger` e `info`, usando variáveis CSS semânticas e botão opcional de fechamento (`Button`), exibindo retornos de mutações e erros da API.
 
 ## 4. Regras de UX e Estados Obrigatórios
 - **Feedback de Requisição:** Toda mutação (`POST`, `PATCH`, `DELETE`) deve exibir feedback visual (toast de sucesso ou mensagem clara de erro vinda da API) e bloquear duplo envio.

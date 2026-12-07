@@ -1,0 +1,141 @@
+import {
+  LEAD_STAGE_LABELS,
+  getNextStage,
+  getPreviousStage,
+  isClosedStage,
+  type LeadStage,
+  type LeadSummary,
+  type UserRole
+} from '../../types/domain';
+import { formatCurrencyBRL } from '../../utils/formatters';
+import { Badge } from './Badge';
+import { Button } from './Button';
+
+export interface LeadCardProps {
+  lead: LeadSummary;
+  currentUserRole: UserRole;
+  isUpdating?: boolean;
+  onMoveStage?: (lead: LeadSummary, targetStage: LeadStage) => void;
+  onReopen?: (lead: LeadSummary) => void;
+  onDelete?: (lead: LeadSummary) => void;
+  onSelect?: (lead: LeadSummary) => void;
+}
+
+export function LeadCard({
+  lead,
+  currentUserRole,
+  isUpdating = false,
+  onMoveStage,
+  onReopen,
+  onDelete,
+  onSelect
+}: LeadCardProps) {
+  const closed = isClosedStage(lead.stage);
+  const previousStage = closed ? null : getPreviousStage(lead.stage);
+  const nextStage = closed ? null : getNextStage(lead.stage);
+
+  const canReopen = closed && currentUserRole === 'GESTOR' && Boolean(onReopen);
+  const canDelete =
+    currentUserRole === 'GESTOR' &&
+    lead.stage === 'NOVO' &&
+    Boolean(onDelete);
+
+  return (
+    <article className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 transition-colors duration-150 hover:border-[var(--border-strong)]">
+      <div className="flex items-start justify-between gap-2">
+        <div className="min-w-0">
+          {onSelect ? (
+            <Button
+              variant="ghost"
+              size="sm"
+              className="!h-auto !px-0 !py-0 text-left font-semibold text-[var(--text-primary)] hover:!bg-transparent hover:text-[var(--color-accent)]"
+              onClick={() => onSelect(lead)}
+            >
+              {lead.name}
+            </Button>
+          ) : (
+            <h3 className="truncate text-sm font-semibold text-[var(--text-primary)]">
+              {lead.name}
+            </h3>
+          )}
+          <p className="mt-0.5 truncate text-xs text-[var(--text-secondary)]">
+            {lead.company ?? 'Sem empresa informada'}
+          </p>
+        </div>
+
+        <Badge stage={lead.stage} />
+      </div>
+
+      <div className="mt-3 flex items-baseline justify-between gap-2 border-t border-[var(--border-subtle)] pt-3">
+        <span className="font-mono text-sm font-semibold text-[var(--color-accent)]">
+          {formatCurrencyBRL(lead.estimatedValue)}
+        </span>
+        <span className="text-xs text-[var(--text-secondary)]">{lead.source}</span>
+      </div>
+
+      {currentUserRole === 'GESTOR' && (
+        <p className="mt-2 text-xs text-[var(--text-secondary)]">
+          Responsável:{' '}
+          <span className="font-medium text-[var(--text-primary)]">
+            {lead.ownerName}
+          </span>
+        </p>
+      )}
+
+      {(onMoveStage || canReopen || canDelete) && (
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-subtle)] pt-3">
+          {!closed && onMoveStage ? (
+            <div className="flex items-center gap-1.5">
+              {previousStage && (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  isLoading={isUpdating}
+                  onClick={() => onMoveStage(lead, previousStage)}
+                  title={`Retroceder para ${LEAD_STAGE_LABELS[previousStage]}`}
+                >
+                  ← Voltar
+                </Button>
+              )}
+              {nextStage && (
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  isLoading={isUpdating}
+                  onClick={() => onMoveStage(lead, nextStage)}
+                  title={`Avançar para ${LEAD_STAGE_LABELS[nextStage]}`}
+                >
+                  Avançar →
+                </Button>
+              )}
+            </div>
+          ) : canReopen && onReopen ? (
+            <Button
+              variant="secondary"
+              size="sm"
+              isLoading={isUpdating}
+              onClick={() => onReopen(lead)}
+            >
+              Reabrir para Negociação
+            </Button>
+          ) : (
+            <span className="text-xs text-[var(--text-secondary)]">
+              Encerrado
+            </span>
+          )}
+
+          {canDelete && onDelete && (
+            <Button
+              variant="danger"
+              size="sm"
+              isLoading={isUpdating}
+              onClick={() => onDelete(lead)}
+            >
+              Excluir
+            </Button>
+          )}
+        </div>
+      )}
+    </article>
+  );
+}

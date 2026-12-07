@@ -25,8 +25,10 @@
 - **Antes de implementar regras de negócio ou validações de perfil:** leia `docs/requirements.md`.
 - **Antes de criar endpoints, middlewares ou transições de funil:** leia `docs/architecture.md`.
 - **Antes de escrever SQL, DDL ou transações:** leia `docs/database.md`.
-- **Ao concluir uma entrega:** atualize `docs/architecture.md` caso algum contrato de rota ou fluxo tenha sofrido ajuste.
 - **Antes de criar ou alterar componentes, layouts ou páginas React:** leia `docs/design.md`.
+- **Ao concluir uma entrega:** atualize `docs/architecture.md` caso algum contrato de rota ou fluxo tenha sofrido ajuste.
+- **Ao concluir uma entrega:** atualize `docs/design.md` caso algum compnente novo tenha sido criado no frontend
+
 
 ## 5. Limites de Autonomia
 - **Sempre faça:** Execute `npm run build` no pacote modificado para validar tipagem e revise o `git diff` antes de concluir.

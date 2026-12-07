@@ -1,0 +1,107 @@
+export type UserRole = 'GESTOR' | 'VENDEDOR';
+
+export type LeadStage =
+  | 'NOVO'
+  | 'QUALIFICADO'
+  | 'PROPOSTA_ENVIADA'
+  | 'NEGOCIACAO'
+  | 'GANHO'
+  | 'PERDIDO';
+
+export type InteractionType =
+  | 'LIGACAO'
+  | 'WHATSAPP'
+  | 'EMAIL'
+  | 'REUNIAO'
+  | 'NOTA';
+
+export type NavigationSection = 'dashboard' | 'kanban' | 'leads' | 'team';
+
+export interface CurrentUser {
+  id: number;
+  name: string;
+  email: string;
+  role: UserRole;
+  isActive?: boolean;
+}
+
+export interface TeamMember {
+  id: number;
+  name: string;
+  email: string;
+  role: UserRole;
+  isActive: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface AuthSession {
+  token: string;
+  user: CurrentUser;
+}
+
+export interface CreateSellerPayload {
+  name: string;
+  email: string;
+  password: string;
+}
+
+export interface LeadSummary {
+  id: number;
+  ownerId: number;
+  ownerName: string;
+  name: string;
+  company: string | null;
+  email: string | null;
+  phone: string;
+  source: string;
+  estimatedValue: number;
+  stage: LeadStage;
+  lossReason: string | null;
+  createdAt: string;
+}
+
+export const LEAD_STAGE_LABELS: Record<LeadStage, string> = {
+  NOVO: 'Novo',
+  QUALIFICADO: 'Qualificado',
+  PROPOSTA_ENVIADA: 'Proposta Enviada',
+  NEGOCIACAO: 'Negociação',
+  GANHO: 'Ganho',
+  PERDIDO: 'Perdido'
+};
+
+export const USER_ROLE_LABELS: Record<UserRole, string> = {
+  GESTOR: 'Gestor',
+  VENDEDOR: 'Vendedor'
+};
+
+export const ACTIVE_FUNNEL_STAGES: readonly LeadStage[] = [
+  'NOVO',
+  'QUALIFICADO',
+  'PROPOSTA_ENVIADA',
+  'NEGOCIACAO'
+];
+
+export function isClosedStage(stage: LeadStage): boolean {
+  return stage === 'GANHO' || stage === 'PERDIDO';
+}
+
+export function getNextStage(stage: LeadStage): LeadStage | null {
+  const index = ACTIVE_FUNNEL_STAGES.indexOf(stage);
+
+  if (index === -1 || index >= ACTIVE_FUNNEL_STAGES.length - 1) {
+    return null;
+  }
+
+  return ACTIVE_FUNNEL_STAGES[index + 1] ?? null;
+}
+
+export function getPreviousStage(stage: LeadStage): LeadStage | null {
+  const index = ACTIVE_FUNNEL_STAGES.indexOf(stage);
+
+  if (index <= 0) {
+    return null;
+  }
+
+  return ACTIVE_FUNNEL_STAGES[index - 1] ?? null;
+}
