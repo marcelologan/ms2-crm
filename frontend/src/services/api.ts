@@ -1,8 +1,12 @@
 import type {
   AuthSession,
+  CreateLeadPayload,
   CreateSellerPayload,
   CurrentUser,
+  LeadStage,
+  LeadSummary,
   TeamMember,
+  UpdateLeadPayload,
   UserRole
 } from '../types/domain';
 
@@ -173,10 +177,12 @@ async function apiRequest<T>(
   }
 
   let responsePayload: unknown = null;
-  try {
-    responsePayload = await response.json();
-  } catch {
-    responsePayload = null;
+  if (response.status !== 204) {
+    try {
+      responsePayload = await response.json();
+    } catch {
+      responsePayload = null;
+    }
   }
 
   if (!response.ok) {
@@ -242,5 +248,65 @@ export async function updateUserStatusRequest(
   return apiRequest<TeamMember>(`/users/${userId}/status`, {
     method: 'PATCH',
     body: { isActive }
+  });
+}
+
+export interface ListLeadsParams {
+  stage?: LeadStage;
+  ownerId?: number;
+  search?: string;
+}
+
+export async function listLeadsRequest(
+  params: ListLeadsParams = {}
+): Promise<LeadSummary[]> {
+  const searchParams = new URLSearchParams();
+
+  if (params.stage) {
+    searchParams.set('stage', params.stage);
+  }
+  if (params.ownerId !== undefined) {
+    searchParams.set('ownerId', String(params.ownerId));
+  }
+  if (params.search?.trim()) {
+    searchParams.set('search', params.search.trim());
+  }
+
+  const query = searchParams.toString();
+  return apiRequest<LeadSummary[]>(`/leads${query ? `?${query}` : ''}`);
+}
+
+export async function createLeadRequest(
+  payload: CreateLeadPayload
+): Promise<LeadSummary> {
+  return apiRequest<LeadSummary>('/leads', {
+    method: 'POST',
+    body: payload
+  });
+}
+
+export async function updateLeadRequest(
+  leadId: number,
+  payload: UpdateLeadPayload
+): Promise<LeadSummary> {
+  return apiRequest<LeadSummary>(`/leads/${leadId}`, {
+    method: 'PATCH',
+    body: payload
+  });
+}
+
+export async function updateLeadOwnerRequest(
+  leadId: number,
+  ownerId: number
+): Promise<LeadSummary> {
+  return apiRequest<LeadSummary>(`/leads/${leadId}/owner`, {
+    method: 'PATCH',
+    body: { ownerId }
+  });
+}
+
+export async function deleteLeadRequest(leadId: number): Promise<void> {
+  await apiRequest<undefined>(`/leads/${leadId}`, {
+    method: 'DELETE'
   });
 }

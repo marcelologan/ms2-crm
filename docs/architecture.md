@@ -5,7 +5,7 @@
   - `/backend`: API REST em Node.js, Express, TypeScript e `mysql2/promise` (SQL explícito, sem ORM).
   - `/frontend`: SPA em React, Vite, TypeScript e Tailwind CSS (Dark Mode).
 - **Autenticação:** Stateless via JWT (`Bearer Token`) contendo `{ id, role }`. Senhas com `bcrypt`.
-- **Seed Inicial:** Comando `npm run seed` em `/backend` cria a tabela `users` (caso não exista) e insere o usuário `GESTOR` inicial de forma idempotente.
+- **Seed Inicial:** Comando `npm run seed` em `/backend` garante a criação idempotente das tabelas `users`, `leads` e `lead_stage_history` (caso não existam) e insere o usuário `GESTOR` inicial.
 
 ## 2. Arquitetura em Camadas (`/backend/src`)
 O fluxo de dependências é estritamente unidirecional:
@@ -47,11 +47,11 @@ stateDiagram-v2
 - `GET /health` — Verifica a saúde da API e valida a conectividade com o banco de dados MySQL.
 - `POST /auth/login` — Autentica usuário ativo e retorna `{ token, user }` (`401` para credenciais inválidas, `403` para usuário inativo).
 - `GET /users` (`?role=GESTOR|VENDEDOR` opcional) | `POST /users` | `PATCH /users/:id/status` — Gestão de equipe (apenas `GESTOR`; `409` em e-mail duplicado; bloqueio de auto-inativação).
-- `GET /leads` — Lista leads (filtrado por `ownerId` se `VENDEDOR`; todos se `GESTOR`).
-- `POST /leads` — Cria lead na etapa `NOVO` e grava primeiro registro em `lead_stage_history`.
-- `PATCH /leads/:id` — Atualiza dados comerciais (bloqueado se `GANHO` ou `PERDIDO` — RN04).
-- `PATCH /leads/:id/owner` — Transfere carteira (apenas `GESTOR` — RF04).
+- `GET /leads` (`?stage=`, `?ownerId=`, `?search=` opcionais) — Lista leads (filtrado por `ownerId` do próprio usuário se `VENDEDOR` — RN01; todos se `GESTOR`).
+- `POST /leads` — Cria lead na etapa `NOVO` e grava primeiro registro em `lead_stage_history` na mesma transação (`403` se `VENDEDOR` tentar atribuir a outro `ownerId` — RF04).
+- `PATCH /leads/:id` — Atualiza dados comerciais (bloqueado para outro vendedor — RN01 — e se `GANHO` ou `PERDIDO` — RN04).
+- `PATCH /leads/:id/owner` — Transfere carteira para usuário ativo (apenas `GESTOR` — RF04).
 - `PATCH /leads/:id/stage` — Move etapa do funil dentro de transação (exige `lossReason` se `PERDIDO`; grava log em `lead_stage_history`).
-- `DELETE /leads/:id` — Exclusão física permitida apenas para `GESTOR` quando `stage === 'NOVO'` (RN06).
+- `DELETE /leads/:id` — Exclusão física (`204 No Content`) permitida apenas para `GESTOR` quando `stage === 'NOVO'` (RN06).
 - `GET /leads/:id/interactions` | `POST /leads/:id/interactions` — Histórico imutável de interações (RN05).
 - `GET /dashboard/metrics` — Totais por etapa, valor em pipeline e taxa de conversão no escopo do ator.

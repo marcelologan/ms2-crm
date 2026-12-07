@@ -4,11 +4,11 @@ import { useAuth } from '../hooks/useAuth';
 import type { NavigationSection } from '../types/domain';
 
 export interface SectionPlaceholderPageProps {
-  section: Exclude<NavigationSection, 'team'>;
+  section: Extract<NavigationSection, 'dashboard' | 'kanban'>;
 }
 
 const SECTION_COPY: Record<
-  Exclude<NavigationSection, 'team'>,
+  Extract<NavigationSection, 'dashboard' | 'kanban'>,
   {
     badge: string;
     heading: string;
@@ -26,12 +26,6 @@ const SECTION_COPY: Record<
     heading: 'Funil Kanban de Vendas',
     description:
       'Este módulo apresentará as 6 etapas fixas do funil (Novo, Qualificado, Proposta Enviada, Negociação, Ganho e Perdido) com movimentação transacional.'
-  },
-  leads: {
-    badge: 'Em preparação',
-    heading: 'Carteira de Leads',
-    description:
-      'Este módulo concentrará o cadastro, busca, edição, histórico de interações e atribuição de leads.'
   }
 };
 
@@ -55,11 +49,16 @@ export function SectionPlaceholderPage({ section }: SectionPlaceholderPageProps)
           </p>
         </div>
 
-        {user?.role === 'GESTOR' && (
-          <Button variant="primary" onClick={() => navigate('/equipe')}>
-            Gerenciar equipe
+        <div className="flex flex-wrap items-center gap-2">
+          <Button variant="secondary" onClick={() => navigate('/leads')}>
+            Ir para Leads
           </Button>
-        )}
+          {user?.role === 'GESTOR' && (
+            <Button variant="primary" onClick={() => navigate('/equipe')}>
+              Gerenciar equipe
+            </Button>
+          )}
+        </div>
       </div>
     </section>
   );

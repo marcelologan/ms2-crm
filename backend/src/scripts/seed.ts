@@ -1,12 +1,16 @@
 import bcrypt from 'bcrypt';
 import { pool } from '../config/database';
 import { env } from '../config/env';
+import { leadRepository } from '../repositories/lead.repository';
+import { leadStageHistoryRepository } from '../repositories/leadStageHistory.repository';
 import { userRepository } from '../repositories/user.repository';
 
 const BCRYPT_SALT_ROUNDS = 10;
 
 async function runSeed(): Promise<void> {
   await userRepository.ensureUsersTable();
+  await leadRepository.ensureLeadsTable();
+  await leadStageHistoryRepository.ensureLeadStageHistoryTable();
 
   const existingGestor = await userRepository.findFirstByRole('GESTOR');
   if (existingGestor) {

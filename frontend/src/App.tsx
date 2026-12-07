@@ -11,6 +11,7 @@ import { ProtectedRoute, RoleRoute } from './components/auth/ProtectedRoute';
 import { AppShell } from './components/layout/AppShell';
 import { AuthProvider } from './contexts/AuthContext';
 import { useAuth } from './hooks/useAuth';
+import { LeadsPage } from './pages/LeadsPage';
 import { LoginPage } from './pages/LoginPage';
 import { SectionPlaceholderPage } from './pages/SectionPlaceholderPage';
 import { TeamPage } from './pages/TeamPage';
@@ -122,7 +123,7 @@ export function App() {
             />
             <Route
               path="/leads"
-              element={<SectionPlaceholderPage section="leads" />}
+              element={<LeadsPage />}
             />
             <Route
               path="/equipe"

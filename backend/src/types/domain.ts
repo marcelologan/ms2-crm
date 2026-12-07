@@ -33,3 +33,29 @@ export interface User {
 export interface UserWithPassword extends User {
   passwordHash: string;
 }
+
+export interface Lead {
+  id: number;
+  ownerId: number;
+  ownerName: string;
+  name: string;
+  company: string | null;
+  email: string | null;
+  phone: string;
+  source: string;
+  estimatedValue: number;
+  stage: LeadStage;
+  lossReason: string | null;
+  closedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface LeadStageHistoryEntry {
+  id: number;
+  leadId: number;
+  changedBy: number;
+  fromStage: LeadStage | null;
+  toStage: LeadStage;
+  createdAt: string;
+}

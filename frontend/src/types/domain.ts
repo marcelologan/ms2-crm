@@ -58,7 +58,28 @@ export interface LeadSummary {
   estimatedValue: number;
   stage: LeadStage;
   lossReason: string | null;
+  closedAt: string | null;
   createdAt: string;
+  updatedAt: string;
+}
+
+export interface CreateLeadPayload {
+  name: string;
+  company?: string | null;
+  email?: string | null;
+  phone: string;
+  source: string;
+  estimatedValue?: number;
+  ownerId?: number;
+}
+
+export interface UpdateLeadPayload {
+  name?: string;
+  company?: string | null;
+  email?: string | null;
+  phone?: string;
+  source?: string;
+  estimatedValue?: number;
 }
 
 export const LEAD_STAGE_LABELS: Record<LeadStage, string> = {
